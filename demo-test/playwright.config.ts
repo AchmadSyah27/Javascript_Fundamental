@@ -4,9 +4,19 @@ import { defineConfig, devices } from '@playwright/test';
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
  */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+import dotenv from 'dotenv';
+import path from 'path';
+// 1. Load .env utama dulu
+dotenv.config({ path: path.resolve(__dirname, '.env') });
+// dotenv.config({ path: path.resolve(__dirname, process.env.TEST_ENV ? `.env.${process.env.TEST_ENV}` : '.env') });
+
+// 2. Jika TEST_ENV ada (misal 'qa'), load .env.qa dan override key yang sama
+if (process.env.TEST_ENV) {
+  dotenv.config({
+    path: path.resolve(__dirname, `.env.${process.env.TEST_ENV}`),
+    override: true,
+  });
+}
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -32,12 +42,12 @@ export default defineConfig({
   use: {
     actionTimeout: 3000,
     /* Base URL to use in actions like `await page.goto('')`. */
-    // baseURL: 'http://localhost:3000',
+    baseURL: process.env.URL,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
     headless: false, // Agar browser terbuka saat test dijalankan
-    video: 'on',
+    video: 'off',
     
     launchOptions: {
       args: ['--start-maximized'], // Minta browser langsung terbuka penuh
